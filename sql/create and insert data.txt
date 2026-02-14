@@ -1,0 +1,160 @@
+-- DROP SCHEMA dbo;
+
+CREATE SCHEMA dbo;
+-- SIPERPUS.dbo.Denda definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.Denda;
+
+CREATE TABLE SIPERPUS.dbo.Denda (
+	ID int IDENTITY(1,1) NOT NULL,
+	[Day] varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Denda varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	CreatedDate datetime NULL,
+	UpdatedDate datetime NULL,
+	CONSTRAINT Denda_PK PRIMARY KEY (ID)
+);
+
+
+-- SIPERPUS.dbo.Kategori definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.Kategori;
+
+CREATE TABLE SIPERPUS.dbo.Kategori (
+	ID int IDENTITY(1,1) NOT NULL,
+	Nama varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	CreatedDate datetime NULL,
+	UpdatedDate datetime NULL,
+	CONSTRAINT Kategori_PK PRIMARY KEY (ID)
+);
+
+
+-- SIPERPUS.dbo.Pengunjung definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.Pengunjung;
+
+CREATE TABLE SIPERPUS.dbo.Pengunjung (
+	ID bigint IDENTITY(1,1) NOT NULL,
+	Nama varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Alamat varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	KTP varchar(16) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	NoHp varchar(16) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Email varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	CreatedDate datetime NULL,
+	UpdatedDate datetime NULL,
+	CONSTRAINT Pengunjung_PK PRIMARY KEY (ID)
+);
+
+
+-- SIPERPUS.dbo.sysdiagrams definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.sysdiagrams;
+
+CREATE TABLE SIPERPUS.dbo.sysdiagrams (
+	name sysname COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	principal_id int NOT NULL,
+	diagram_id int IDENTITY(1,1) NOT NULL,
+	version int NULL,
+	definition varbinary(MAX) NULL,
+	CONSTRAINT PK__sysdiagr__C2B05B610F89C6A3 PRIMARY KEY (diagram_id),
+	CONSTRAINT UK_principal_name UNIQUE (principal_id,name)
+);
+
+
+-- SIPERPUS.dbo.Buku definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.Buku;
+
+CREATE TABLE SIPERPUS.dbo.Buku (
+	ID bigint IDENTITY(1,1) NOT NULL,
+	Judul varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Pengarang varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Penerbit varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	ISBN varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	TahunTerbit varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	Existing int NOT NULL,
+	IDKategori int NOT NULL,
+	CreatedDate datetime NULL,
+	UpdatedDate datetime NULL,
+	CONSTRAINT Buku_PK PRIMARY KEY (ID),
+	CONSTRAINT Buku_Kategori_FK FOREIGN KEY (IDKategori) REFERENCES SIPERPUS.dbo.Kategori(ID)
+);
+
+
+-- SIPERPUS.dbo.PinjamBuku definition
+
+-- Drop table
+
+-- DROP TABLE SIPERPUS.dbo.PinjamBuku;
+
+CREATE TABLE SIPERPUS.dbo.PinjamBuku (
+	ID bigint IDENTITY(1,1) NOT NULL,
+	BorrowedDate datetime NULL,
+	DueDate datetime NULL,
+	ReturnedDate datetime NULL,
+	IDPengunjung bigint NULL,
+	IDBuku bigint NULL,
+	IDDenda int NULL,
+	CreatedDate datetime NULL,
+	UpdatedDate datetime NULL,
+	CONSTRAINT PinjamBuku_PK PRIMARY KEY (ID),
+	CONSTRAINT PinjamBuku_Buku_FK FOREIGN KEY (IDBuku) REFERENCES SIPERPUS.dbo.Buku(ID),
+	CONSTRAINT PinjamBuku_Denda_FK FOREIGN KEY (IDDenda) REFERENCES SIPERPUS.dbo.Denda(ID),
+	CONSTRAINT PinjamBuku_Pengunjung_FK FOREIGN KEY (IDPengunjung) REFERENCES SIPERPUS.dbo.Pengunjung(ID)
+);
+
+
+INSERT INTO SIPERPUS.dbo.Pengunjung (Nama,Alamat,KTP,NoHp,Email,CreatedDate,UpdatedDate) VALUES
+	 (N'Faisal',N'Bekasi',N'3216081205880004',N'081384707664',N'faisal@gmail.com',NULL,NULL),
+	 (N'Ajeng',N'Jakarta',N'3216081205880005',N'081384707665',N'ajeng@gmail.com',NULL,NULL),
+	 (N'Zefa',N'Bekasi',N'3216081205880006',N'081384707664',N'zefa@gmail.com',NULL,NULL),
+	 (N'Endah',N'Surabaya',N'3216081205880007',N'081384707667',N'endah@gmail.com',NULL,NULL),
+	 (N'Maher',N'Semarang',N'3216081205880008',N'081384707668',N'maher@gmail.com',NULL,NULL);
+
+
+INSERT INTO SIPERPUS.dbo.Kategori (Nama,CreatedDate,UpdatedDate) VALUES
+	 (N'Fiksi',NULL,NULL),
+	 (N'Non Fiksi',NULL,NULL),
+	 (N'Komik',NULL,NULL),
+	 (N'Referensi',NULL,NULL),
+	 (N'Olahraga',NULL,NULL);
+
+
+INSERT INTO SIPERPUS.dbo.Buku (Judul,Pengarang,Penerbit,ISBN,TahunTerbit,Existing,IDKategori,CreatedDate,UpdatedDate) VALUES
+	 (N'Siksa Kubur',N'Uje',N'Sony',N'BOOK001',N'2010',12,1,NULL,NULL),
+	 (N'7 Hari Menjadi Dewa Gitar',N'Bintang BT',N'Polytron',N'BOOK002',N'2011',10,4,NULL,NULL),
+	 (N'Daun Yang Jatuh Tidak Membenci Angin',N'Tere Liye',N'Tere Liye',N'BOOK003',N'2012',9,1,NULL,NULL),
+	 (N'Kunci Sukse Masuk DPR',N'Kompas',N'Kompas',N'BOOK004',N'2013',13,4,NULL,NULL),
+	 (N'King MU Tsunami Terophy',N'Topskor',N'Topskor',N'BOOK005',N'2014',7,5,NULL,NULL),
+	 (N'Anatomi Tubuh Biawak',N'Kemenkes',N'Kemenkes',N'BOOK006',N'2015',30,2,NULL,NULL),
+	 (N'One Piece',N'Eciro Oda',N'Mangga',N'BOOK007',N'1995',4,3,NULL,NULL),
+	 (N'Naruto',N'Eciro Oda',N'Mangga',N'BOOK008',N'1990',6,3,NULL,NULL),
+	 (N'Boruto',N'Eciro Oda',N'Mangga',N'BOOK009',N'2024',8,3,NULL,NULL),
+	 (N'Attack On Titan',N'Eciro Oda',N'Mangga',N'BOOK010',N'2012',4,3,NULL,NULL);
+
+
+INSERT INTO SIPERPUS.dbo.Denda ([Day],Denda,CreatedDate,UpdatedDate) VALUES
+	 (N'1',N'1000',NULL,NULL),
+	 (N'2',N'2000',NULL,NULL),
+	 (N'3',N'3000',NULL,NULL);
+
+
+INSERT INTO SIPERPUS.dbo.PinjamBuku (BorrowedDate,DueDate,ReturnedDate,IDPengunjung,IDBuku,IDDenda,CreatedDate,UpdatedDate) VALUES
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',2,1,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',2,2,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',2,3,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',3,4,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',3,5,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-25 00:00:00.0',3,6,NULL,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-26 00:00:00.0',4,7,1,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-27 00:00:00.0',4,8,2,NULL,NULL),
+	 ('2026-01-20 00:00:00.0','2026-01-25 00:00:00.0','2026-01-27 00:00:00.0',4,9,2,NULL,NULL);

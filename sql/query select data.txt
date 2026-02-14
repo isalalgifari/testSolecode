@@ -1,0 +1,32 @@
+SELECT b.Judul as Buku
+FROM SIPERPUS.dbo.Buku b
+LEFT JOIN SIPERPUS.dbo.PinjamBuku pb
+    ON b.ID = pb.IDBuku
+WHERE pb.IDBuku IS NULL;
+
+===============================================================
+
+SELECT p.Nama,
+       SUM(CAST(d.Denda AS INT)) AS Denda
+FROM SIPERPUS.dbo.PinjamBuku pb
+ JOIN SIPERPUS.dbo.Pengunjung p
+    ON pb.IDPengunjung = p.ID
+ JOIN SIPERPUS.dbo.Denda d
+    ON pb.IDDenda = d.ID
+WHERE CAST(pb.ReturnedDate AS DATE) > CAST(pb.DueDate AS DATE)
+GROUP BY p.ID, p.Nama;
+
+===============================================================
+
+SELECT 
+	ROW_NUMBER() OVER (ORDER BY p.ID) AS No,
+       p.Nama,
+    STRING_AGG(b.Judul, ', ') WITHIN GROUP (ORDER BY b.ID DESC) AS Buku
+FROM SIPERPUS.dbo.PinjamBuku pb
+ Left JOIN SIPERPUS.dbo.Pengunjung p
+    ON pb.IDPengunjung = p.ID
+ left join SIPERPUS.dbo.Buku b 
+ 	on pb.IDBuku = b.ID 
+GROUP BY p.ID, p.Nama
+ORDER BY p.ID
+ 	
